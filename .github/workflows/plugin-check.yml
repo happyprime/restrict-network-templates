@@ -1,15 +1,25 @@
-# Run PHP Code Sniffer (PHPCS) and comment on the pull request with any issues.
+# Run WP.org's plugin check.
 #
 # This file is managed in https://github.com/happyprime/projects
-name: PHPCS (Default, PHP 8.3)
+name: WP.org Plugin Check
 
 on:
-  pull_request:
+  push:
+    branches:
+      - trunk
     # A change to another workflow file is no reason to run this one.
     paths:
       - '**'
       - '!.github/workflows/**'
-      - .github/workflows/phpcs.yml
+      - .github/workflows/plugin-check.yml
+  pull_request:
+    branches:
+      - trunk
+    # A change to another workflow file is no reason to run this one.
+    paths:
+      - '**'
+      - '!.github/workflows/**'
+      - .github/workflows/plugin-check.yml
 
 # Cancel a run that a newer push to the same pull request has superseded.
 # GitHub bills per job by wall-clock time rounded up to the minute, so a run
@@ -22,17 +32,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# The GITHUB_TOKEN used by Dependabot has read-only permissions by default. We
-# provide write permissions to this workflow so that comments can be left on
-# the pull request.
-#
-# @see https://docs.github.com/en/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions#changing-github_token-permissions
-permissions:
-  contents: read
-  pull-requests: write
-
 jobs:
   call-workflow:
-    uses: happyprime/workflows/.github/workflows/phpcs.yml@trunk
+    uses: happyprime/workflows/.github/workflows/plugin-check.yml@trunk
     with:
       php-version: '8.3'
